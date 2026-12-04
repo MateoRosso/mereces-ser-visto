@@ -11,6 +11,7 @@
     "lint": "eslint",
     "optimize-images": "node scripts/optimize-images.mjs",
     "compress-thumbnails": "node scripts/compress-thumbnail-sources.mjs",
+    "add-thumbnails": "node scripts/add-thumbnails.mjs",
     "deploy": "next build && npx gh-pages -d out --dotfiles"
   },
   "dependencies": {
