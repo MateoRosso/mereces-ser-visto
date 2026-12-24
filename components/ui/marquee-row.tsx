@@ -9,7 +9,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /**
  * Infinite horizontal marquee — constant-speed scroll (the correct use of
  * `linear`-style motion per the animation-vocabulary skill), slows on hover,
- * respects reduced motion. Shared by the hero and the work carousel so the
+ * and under reduced motion stays still and becomes manually scrollable. Shared by the hero and the work carousel so the
  * scroll/measurement logic isn't forked between the two.
  */
 export function MarqueeRow({
@@ -46,8 +46,11 @@ export function MarqueeRow({
     if (!container || !trackEl) return;
 
     const measure = () => {
-      const currentUnit = trackEl.scrollWidth / repeatCount;
-      if (!currentUnit) return;
+      // N copies only have gaps between tiles, not after the last one, so add
+      // the missing gap back to get the exact distance from copy to copy.
+      const gap = parseFloat(getComputedStyle(trackEl).columnGap) || 0;
+      const currentUnit = (trackEl.scrollWidth + gap) / repeatCount;
+      if (!trackEl.scrollWidth) return;
       unitWidth.current = currentUnit;
 
       // Keep enough repeated copies rendered that the visible width is always
@@ -60,7 +63,7 @@ export function MarqueeRow({
 
       if (!initialized.current) {
         initialized.current = true;
-        x.set(reverse ? -currentUnit : 0);
+        x.set(reverse && !reduceMotion ? -currentUnit : 0);
       }
     };
 
@@ -68,7 +71,7 @@ export function MarqueeRow({
     const ro = new ResizeObserver(measure);
     ro.observe(container);
     return () => ro.disconnect();
-  }, [images, repeatCount, reverse, x]);
+  }, [images, repeatCount, reverse, reduceMotion, x]);
 
   useAnimationFrame((_, delta) => {
     if (reduceMotion || !unitWidth.current) return;
@@ -88,7 +91,7 @@ export function MarqueeRow({
       transition={{ duration: 0.8, delay: fadeDelay, ease: EASE_OUT }}
       onMouseEnter={() => (hovered.current = true)}
       onMouseLeave={() => (hovered.current = false)}
-      className="relative w-full max-w-[100vw] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
+      className="relative w-full max-w-[100vw] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]"
     >
       <motion.div ref={trackRef} className={trackClassName} style={{ x }}>
         {track.map((src, i) => renderTile(src, i))}

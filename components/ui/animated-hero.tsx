@@ -49,7 +49,7 @@ function Hero({ images = [] }: { images?: string[] }) {
         initial={{ opacity: 0, transform: "translateY(28px)" }}
         animate={{ opacity: 1, transform: "translateY(0px)" }}
         transition={{ duration: 0.7, delay: 0.28, ease: EASE_OUT }}
-        className="max-w-4xl"
+        className="max-w-4xl motion-reduce:transform-none!"
       >
         {/* Placeholder headline — swap for the real pitch */}
         <h1 className="text-display text-[clamp(2.25rem,6.4vw,5.5rem)] [font-family:var(--font-garamond)] [font-weight:700]!">
@@ -61,7 +61,7 @@ function Hero({ images = [] }: { images?: string[] }) {
         initial={{ opacity: 0, transform: "translateY(20px)" }}
         animate={{ opacity: 1, transform: "translateY(0px)" }}
         transition={{ duration: 0.7, delay: 0.4, ease: EASE_OUT }}
-        className=" max-w-xl"
+        className="max-w-xl motion-reduce:transform-none!"
       >
         {/* Placeholder subhead — swap for the real pitch */}
         <p className="text-body text-base sm:text-lg">
@@ -74,24 +74,29 @@ function Hero({ images = [] }: { images?: string[] }) {
         initial={{ opacity: 0, transform: "translateY(16px)" }}
         animate={{ opacity: 1, transform: "translateY(0px)" }}
         transition={{ duration: 0.7, delay: 0.52, ease: EASE_OUT }}
-        className="mt-9 flex flex-wrap items-center justify-center gap-3"
+        className="mt-9 flex flex-wrap items-center justify-center gap-3 motion-reduce:transform-none!"
       >
         <Button
           variant="primary"
-          onClick={() => document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" })}
+          onClick={() => document.getElementById("contacto")?.scrollIntoView()}
         >
           Aumenta tu CTR
         </Button>
         <Button
           variant="secondary"
-          onClick={() => document.getElementById("portfolio")?.scrollIntoView({ behavior: "smooth" })}
+          onClick={() => document.getElementById("portfolio")?.scrollIntoView()}
         >
           Mis trabajos
         </Button>
       </motion.div>
 
       {images.length > 0 && (
-        <div id="portfolio" className="mt-10 flex w-full flex-col gap-2.5">
+        <div
+          id="portfolio"
+          role="img"
+          aria-label="Muestra de miniaturas para YouTube diseñadas por MateoGraphics"
+          className="mt-10 flex w-full flex-col gap-2.5"
+        >
           {rows.map((row, i) => (
             <HeroMarquee key={i} images={row} reverse={i % 2 === 1} />
           ))}

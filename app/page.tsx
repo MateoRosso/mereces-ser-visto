@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { Hero } from "@/components/ui/animated-hero";
 import { SiteNav } from "@/components/ui/site-nav";
 import { ProcessSection } from "@/components/ui/process-section";
@@ -17,24 +18,26 @@ const MARQUEE_IMAGES = (workSlugs as string[]).map((slug) => `${BASE}/work/${slu
 
 export default function Home() {
   return (
-    <main>
+    <MotionConfig reducedMotion="user">
       <SiteNav />
 
-      {/* HERO */}
-      <section id="inicio" className="relative min-h-screen overflow-hidden">
-        <Hero images={MARQUEE_IMAGES} />
-      </section>
+      <main>
+        {/* HERO */}
+        <section id="inicio" className="relative min-h-screen overflow-hidden">
+          <Hero images={MARQUEE_IMAGES} />
+        </section>
 
-      <ProcessSection />
+        <ProcessSection />
 
-      <FAQSection />
+        <FAQSection />
 
-      <StatsStrip />
+        <StatsStrip />
+      </main>
 
       {/* FOOTER */}
       <div id="contacto">
         <CinematicFooter />
       </div>
-    </main>
+    </MotionConfig>
   );
 }

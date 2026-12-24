@@ -90,36 +90,55 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
 MagneticButton.displayName = "MagneticButton";
 
 function CopyButton({ text, children, className }: { text: string; children: React.ReactNode; className: string }) {
-  const [copied, setCopied] = useState(false);
-  const handleClick = () => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  // Timestamp of the last successful copy (0 = idle), so copying again while
+  // "Copiado" is showing restarts the timer.
+  const [copiedAt, setCopiedAt] = useState(0);
+  const copied = copiedAt > 0;
+
+  useEffect(() => {
+    if (!copiedAt) return;
+    const timeout = setTimeout(() => setCopiedAt(0), 2000);
+    return () => clearTimeout(timeout);
+  }, [copiedAt]);
+
+  const handleClick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAt(Date.now());
+    } catch {
+      // Clipboard blocked or unavailable: don't claim it was copied.
+    }
   };
   return (
-    <button onClick={handleClick} className={cn("relative overflow-hidden", className)}>
-      <span
-        className="flex items-center gap-2 transition-all duration-300"
-        style={{ opacity: copied ? 0 : 1, transform: copied ? "translateY(-8px)" : "translateY(0)" }}
-      >
-        {children}
+    <>
+      <button onClick={handleClick} className={cn("relative overflow-hidden", className)}>
+        <span
+          aria-hidden={copied}
+          className="flex items-center gap-2 transition-all duration-300"
+          style={{ opacity: copied ? 0 : 1, transform: copied ? "translateY(-8px)" : "translateY(0)" }}
+        >
+          {children}
+        </span>
+        <span
+          aria-hidden={!copied}
+          className="absolute inset-0 flex items-center justify-center gap-2 font-semibold text-[var(--accent)] transition-all duration-300"
+          style={{ opacity: copied ? 1 : 0, transform: copied ? "translateY(0)" : "translateY(8px)" }}
+        >
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+          </svg>
+          Copiado
+        </span>
+      </button>
+      <span aria-live="polite" className="sr-only">
+        {copied ? "Copiado" : ""}
       </span>
-      <span
-        className="absolute inset-0 flex items-center justify-center gap-2 font-semibold text-[var(--accent)] transition-all duration-300"
-        style={{ opacity: copied ? 1 : 0, transform: copied ? "translateY(0)" : "translateY(8px)" }}
-      >
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-        </svg>
-        Copiado
-      </span>
-    </button>
+    </>
   );
 }
 
 export function CinematicFooter() {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const dividerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
 
@@ -131,15 +150,35 @@ export function CinematicFooter() {
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        [dividerRef.current, headingRef.current, linksRef.current],
+        [headingRef.current, linksRef.current],
         { y: 40, opacity: 0 },
         {
           y: 0, opacity: 1, stagger: 0.15, ease: "none",
-          scrollTrigger: { trigger: wrapperRef.current, start: "top bottom", end: "top 50%", scrub: 0.6 },
+          scrollTrigger: { trigger: wrapperRef.current, start: "top bottom", end: "clamp(top 50%)", scrub: 0.6 },
         }
       );
     }, wrapperRef);
-    return () => ctx.revert();
+
+    // The trigger positions are cached; recompute them when the document
+    // height changes (e.g. opening or closing an FAQ answer).
+    let lastHeight = document.body.offsetHeight;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        const height = document.body.offsetHeight;
+        if (height === lastHeight) return;
+        lastHeight = height;
+        ScrollTrigger.refresh(true); // safe mode: waits if a scroll is in progress
+      }, 150);
+    });
+    observer.observe(document.body);
+
+    return () => {
+      clearTimeout(timeout);
+      observer.disconnect();
+      ctx.revert();
+    };
   }, []);
 
   const pill =
@@ -151,10 +190,6 @@ export function CinematicFooter() {
       <div ref={wrapperRef} className="relative w-full overflow-hidden">
         <footer className="relative flex w-full flex-col text-[var(--fg)]">
           <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 pt-6 pb-10 md:px-6 md:pt-10 md:pb-16">
-
-            <div ref={dividerRef} className="mb-8 flex w-full justify-center">
-              <div className="h-px w-32 bg-gradient-to-r from-transparent via-[var(--accent-border)] to-transparent" />
-            </div>
 
             <div className="relative flex w-full flex-col items-center">
               <div aria-hidden="true" className="footer-glow" />
