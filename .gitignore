@@ -21,6 +21,9 @@
 /public/work/
 /lib/work-images.generated.json
 
+# generated from lib/video-links.json by scripts/fetch-video-stats.mjs
+/lib/video-stats.generated.json
+
 # production
 /build
 

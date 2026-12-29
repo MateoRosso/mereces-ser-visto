@@ -6,44 +6,26 @@ import { MeshGradientBackground } from "@/components/ui/mesh-gradient-background
 import { Reveal } from "@/components/ui/reveal";
 
 // Placeholder process copy — swap for the real workflow.
-// `color` stays in the site's own accent family (--accent lime / --accent-strong)
-// instead of an unrelated hue per card, but alternates between two members of
-// that family (yellow-lime, teal-green) instead of walking a smooth gradient —
-// consecutive cards overlap when stacked, and adjacent shades of the same
-// green (e.g. the old #9dff00 → #b6f04a pair) read as almost no contrast at
-// all once they're behind one another. Alternating hue families keeps every
-// neighboring pair visually distinct while staying inside green/teal, nowhere
-// near orange/blue/purple. Cards go solid (not the usual dark glass), with
-// dark text on top — same contrast convention as `.btn-primary` (accent
-// background, #050505 text).
 const STEPS = [
   {
     step: "01",
     title: "Idea",
     description: "Me contás el video y qué querés lograr con la miniatura.",
-    color: "#9dff00", // --accent — yellow-lime
-    rotate: "lg:rotate-[6deg]",
   },
   {
     step: "02",
     title: "Concepto",
     description: "Propongo 2-3 direcciones visuales antes de tocar el photoshop.",
-    color: "#22d3a8", // teal-green — far enough from 01 to read clearly when stacked
-    rotate: "lg:-rotate-[5deg]",
   },
   {
     step: "03",
     title: "Diseño",
     description: "Diseño la miniatura elegida con ajustes de composición, tipografía y color.",
-    color: "#b6f04a", // --accent-strong — back to soft lime, contrasts against 02's teal
-    rotate: "lg:rotate-[6deg]",
   },
   {
     step: "04",
     title: "Entrega",
     description: "Recibís los archivos finales listos para subir, con revisiones incluidas.",
-    color: "#4ade80", // true green — contrasts against 03's lime
-    rotate: "lg:-rotate-[5deg]",
   },
 ];
 
@@ -60,9 +42,13 @@ const CARD_PT_VH = 18;
 // How long the full stack stays pinned after the last card lands.
 const LAST_CARD_DWELL_VH = 55;
 
-// Reserved height for a card. Must cover the tallest one (~305px with three
-// lines of copy), so round up if the copy grows.
-const CARD_HEIGHT_PX = 360;
+// Every card has this height on desktop, so a covered card never sticks out
+// below the one on top. Must fit three lines of copy.
+const CARD_HEIGHT_PX = 264;
+
+// Each card lands this much lower than the previous one, leaving the covered
+// card's number strip visible. Shrinks on short viewports so the stack fits.
+const PEEK = "min(56px, 7vh)";
 
 // A sticky element lets go at (container height - its own height). The four
 // cards share one container, so giving them all this same height makes them
@@ -70,7 +56,7 @@ const CARD_HEIGHT_PX = 360;
 // wrapper as tall as the cards column, so all five leave together. The runway
 // lives in sibling spacers, not in the sticky's height or margin: both of
 // those count towards the release point.
-const STICKY_HEIGHT = `calc(${CARD_PT_VH}vh + ${CARD_HEIGHT_PX}px)`;
+const STICKY_HEIGHT = `calc(${CARD_PT_VH}vh + ${STEPS.length - 1} * ${PEEK} + ${CARD_HEIGHT_PX}px)`;
 // max(): on extremely short viewports STICKY_HEIGHT can exceed the slot.
 const SPACER_HEIGHT = `max(0px, calc(${SLOT_VH}vh - ${STICKY_HEIGHT}))`;
 const LAST_SPACER_HEIGHT = `${LAST_CARD_DWELL_VH}vh`;
@@ -142,27 +128,29 @@ export function ProcessSection() {
           the section holds sticky cards below, and overflow-hidden on an
           ancestor of a sticky element neutralizes its stickiness. The
           section's own overflow-x-clip is safe (clip creates no scroll
-          container) and keeps the card glows from widening the page. */}
+          container) and keeps wide text from widening the page. */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <MeshGradientBackground className="h-full w-full opacity-[0.08]" />
       </div>
 
       <div
         ref={trackRef}
-        className="mx-auto flex max-w-6xl flex-col px-4 py-24 lg:flex-row-reverse lg:items-start lg:justify-between lg:px-12 lg:py-0"
+        className="mx-auto flex max-w-6xl flex-col px-4 py-[var(--section-space)] xl:max-w-7xl lg:flex-row-reverse lg:items-start lg:justify-between lg:px-12 lg:py-0"
         style={{
           ["--pt" as string]: `${CARD_PT_VH}vh`,
           ["--sticky-h" as string]: STICKY_HEIGHT,
           ["--heading-h" as string]: HEADING_WRAP_HEIGHT,
+          ["--peek" as string]: PEEK,
+          ["--card-h" as string]: `${CARD_HEIGHT_PX}px`,
         }}
       >
         <div className="mb-12 lg:mb-0 lg:h-[var(--heading-h)] lg:w-max lg:shrink-0">
           <div className="lg:sticky lg:top-0 lg:flex lg:h-[var(--sticky-h)] lg:items-start lg:justify-center lg:pt-[var(--pt)]">
             <Reveal>
-              <h2 className="text-heading text-3xl md:text-5xl">
+              <h2 className="text-heading heading-section">
                 Cómo trabajo,
                 <br />
-                <span className="text-[1.2em] whitespace-nowrap text-[var(--accent)] [font-family:var(--font-garamond)]">
+                <span className="text-serif text-[1.2em] whitespace-nowrap text-[var(--accent)]">
                   revisiones ilimitadas
                 </span>
               </h2>
@@ -172,44 +160,34 @@ export function ProcessSection() {
 
         <div className="flex flex-col gap-8 lg:flex-1 lg:gap-0">
           {STEPS.map((step, i) => {
-            // Each card stays sticky (and in the DOM) well past the
-            // point where it stops being the dominant one — a card two
-            // steps back is often still technically on screen. The glow is
-            // sized to bleed past its own card on purpose, so left
-            // unconditional it piles up behind whichever card is on top.
-            // Tying its opacity to `active` keeps only the current step's
-            // glow visible instead of a stacked mess.
+            // Only the current step gets the lime number and border; the ones
+            // already covered fall back to neutral.
             const isActive = i === active;
             const isLast = i === STEPS.length - 1;
             const card = (
-              <Reveal delay={i * 0.08} className="relative flex w-full items-center justify-center">
-                {/* soft color glow, grounds the card instead of leaving it
-                    floating in flat black */}
-                <div
-                  aria-hidden
-                  className="absolute size-[26rem] rounded-full blur-3xl transition-opacity duration-500"
-                  style={{ backgroundColor: step.color, opacity: isActive ? 0.16 : 0 }}
-                />
-
+              <Reveal delay={i * 0.08} className="flex w-full items-center justify-center">
+                {/* Opaque on purpose: a translucent card would show the text
+                    of the ones stacked behind it. */}
                 <div
                   className={cn(
-                    "relative flex w-full max-w-lg flex-col gap-5 rounded-[28px] p-9 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.7)] md:p-10 lg:w-[min(480px,100%-3.25rem)]",
-                    step.rotate
+                    "w-full max-w-lg overflow-hidden rounded-[var(--radius-card)] border bg-[#121411] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_-12px_32px_rgba(0,0,0,0.45)] transition-colors duration-300 lg:h-[var(--card-h)] lg:w-[min(480px,100%-3.25rem)]",
+                    isActive ? "border-[var(--accent-border)]" : "border-[var(--border)]"
                   )}
-                  style={{ backgroundColor: step.color }}
                 >
-                  <span
-                    className="text-6xl italic [font-family:var(--font-garamond)]"
-                    style={{ color: "#050505", opacity: 0.35 }}
-                  >
-                    {step.step}
-                  </span>
-                  <h3 className="text-3xl font-semibold" style={{ color: "#050505" }}>
-                    {step.title}
-                  </h3>
-                  <p className="text-lg leading-relaxed" style={{ color: "#050505", opacity: 0.75 }}>
-                    {step.description}
-                  </p>
+                  <div className="flex h-14 items-center px-7 md:px-8 lg:h-[var(--peek)]">
+                    <span
+                      className={cn(
+                        "text-3xl leading-none italic [font-family:var(--font-garamond)] transition-colors duration-300",
+                        isActive ? "text-[var(--accent)]" : "text-[var(--fg-muted)]"
+                      )}
+                    >
+                      {step.step}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-3 border-t border-[var(--border)] px-7 pt-6 pb-8 md:px-8">
+                    <h3 className="text-heading text-3xl">{step.title}</h3>
+                    <p className="text-body text-lg">{step.description}</p>
+                  </div>
                 </div>
               </Reveal>
             );
@@ -220,7 +198,8 @@ export function ProcessSection() {
                   ref={(node) => {
                     cardRefs.current[i] = node;
                   }}
-                  className="lg:sticky lg:top-0 lg:flex lg:h-[var(--sticky-h)] lg:items-start lg:justify-center lg:pt-[var(--pt)]"
+                  className="lg:sticky lg:top-0 lg:flex lg:h-[var(--sticky-h)] lg:items-start lg:justify-center lg:pt-[calc(var(--pt)+var(--i)*var(--peek))]"
+                  style={{ ["--i" as string]: i }}
                 >
                   {card}
                 </div>

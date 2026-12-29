@@ -11,10 +11,21 @@
   --accent-soft: rgba(163, 230, 53, 0.14);
   --accent-border: rgba(163, 230, 53, 0.35);
 
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-hover: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
+  --surface: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(255, 255, 255, 0.085);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-hover: rgba(255, 255, 255, 0.18);
+
+  /* Shape scale: thumbnails stay tight, cards and panels get softer as they grow */
+  --radius-thumb: 8px;
+  --radius-card: 20px;
+  --radius-panel: 30px;
+
+  /* Light top edge + soft drop, so cards lift off the black canvas */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.25);
+
+  /* Vertical rhythm shared by every section */
+  --section-space: clamp(4rem, 7vw, 6rem);
 
   /* Motion tokens — values from the emil-design-eng / apple-design skills, not invented */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -69,8 +80,9 @@ a:focus-visible {
 
 .text-display {
   font-weight: 600;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
   color: var(--fg);
 }
 
@@ -79,6 +91,20 @@ a:focus-visible {
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: var(--fg);
+}
+
+/* One size for every section opener. The floor keeps "revisiones ilimitadas"
+   (nowrap, 1.2em) inside a 375px screen. */
+.heading-section {
+  font-size: clamp(2rem, 1.25rem + 3vw, 3.875rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+/* Garamond is already narrow, so it takes less negative tracking than Geist. */
+.text-serif {
+  font-family: var(--font-garamond), serif;
+  letter-spacing: -0.015em;
 }
 
 .text-body {
@@ -94,12 +120,14 @@ a:focus-visible {
 .material {
   background: var(--surface);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   transition: background-color 300ms var(--ease-out), border-color 300ms var(--ease-out);
 }
 
-.material:hover {
+.material:hover,
+.material[data-open="true"] {
   background: var(--surface-hover);
   border-color: var(--border-hover);
 }
@@ -107,6 +135,7 @@ a:focus-visible {
 .material-strong {
   background: rgba(5, 5, 5, 0.72);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
@@ -151,6 +180,33 @@ a:focus-visible {
 }
 
 } /* end @layer components */
+
+/* ---- Lightbox ---- */
+
+.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: rgba(5, 5, 5, 0.96);
+  color: var(--fg);
+}
+
+.lightbox[open] {
+  animation: lightbox-in 200ms var(--ease-out);
+}
+
+.lightbox::backdrop {
+  background: transparent;
+}
+
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+
+@keyframes lightbox-in {
+  from { opacity: 0; }
+}
 
 /* ---- Image materialize ---- */
 /* Blur bridges the gap between "not loaded" and "loaded" so the image feels

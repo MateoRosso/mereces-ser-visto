@@ -1,19 +1,21 @@
-// Regenerates public/work/*.webp from assets/thumbnails-src/**.
+// Regenerates public/work/*.webp from assets/thumbnails-src/thumbnails/.
 // Runs automatically before every build (see package.json "prebuild") so any
-// image dropped into assets/thumbnails-src/** is picked up with no manual step.
+// image dropped into assets/thumbnails-src/thumbnails/ is picked up with no manual step.
 import { readdir, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SRC_DIRS = ["assets/thumbnails-src/thumbnails", "assets/thumbnails-src/more-thumbnails"];
+const SRC_DIRS = ["assets/thumbnails-src/thumbnails"];
 const OUT_DIR = path.join(ROOT, "public/work");
 const MANIFEST_PATH = path.join(ROOT, "lib/work-images.generated.json");
 
-// Single size — these only ever render as marquee tiles (max ~18rem wide),
-// so one moderately-sized WebP covers it without a second "full" variant.
-const WIDTH = 640;
-const QUALITY = 72;
+// Two sizes: a small one for the marquee tiles, and a large one that only
+// downloads when a visitor opens a thumbnail in the viewer.
+const VARIANTS = [
+  { dir: OUT_DIR, width: 640, quality: 72 },
+  { dir: path.join(OUT_DIR, "full"), width: 1600, quality: 85 },
+];
 
 function slugify(filename) {
   return path
@@ -27,7 +29,7 @@ function slugify(filename) {
 
 async function main() {
   await rm(OUT_DIR, { recursive: true, force: true });
-  await mkdir(OUT_DIR, { recursive: true });
+  for (const { dir } of VARIANTS) await mkdir(dir, { recursive: true });
 
   const slugs = [];
   const seen = new Set();
@@ -46,10 +48,12 @@ async function main() {
 
       const srcPath = path.join(dir, file);
 
-      await sharp(srcPath)
-        .resize({ width: WIDTH, withoutEnlargement: true })
-        .webp({ quality: QUALITY })
-        .toFile(path.join(OUT_DIR, `${slug}.webp`));
+      for (const { dir: outDir, width, quality } of VARIANTS) {
+        await sharp(srcPath)
+          .resize({ width, withoutEnlargement: true })
+          .webp({ quality })
+          .toFile(path.join(outDir, `${slug}.webp`));
+      }
     }
   }
 

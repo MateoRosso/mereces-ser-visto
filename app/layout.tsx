@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, EB_Garamond } from "next/font/google";
+import { Archivo_Black, Geist, EB_Garamond } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -9,6 +9,12 @@ const geistSans = Geist({
 
 const ebGaramond = EB_Garamond({
   variable: "--font-garamond",
+  subsets: ["latin"],
+});
+
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -33,7 +39,9 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${ebGaramond.variable} h-full antialiased`}
+      // Lets Next jump to the top on navigation despite the CSS smooth scroll.
+      data-scroll-behavior="smooth"
+      className={`${geistSans.variable} ${ebGaramond.variable} ${archivoBlack.variable} h-full antialiased`}
     >
       <body className="min-h-full overflow-x-hidden bg-[#030303]">{children}</body>
     </html>

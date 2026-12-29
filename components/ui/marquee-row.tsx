@@ -18,6 +18,7 @@ export function MarqueeRow({
   speed = 30,
   hoverSlowdown = 3,
   fadeDelay = 0,
+  paused = false,
   trackClassName = "flex w-max items-center gap-4",
   renderTile,
 }: {
@@ -26,6 +27,7 @@ export function MarqueeRow({
   speed?: number;
   hoverSlowdown?: number;
   fadeDelay?: number;
+  paused?: boolean;
   trackClassName?: string;
   renderTile: (src: string, index: number) => ReactNode;
 }) {
@@ -35,6 +37,7 @@ export function MarqueeRow({
   const unitWidth = useRef(0);
   const initialized = useRef(false);
   const hovered = useRef(false);
+  const focused = useRef(false);
   const x = useMotionValue(0);
   const reduceMotion = useReducedMotion();
 
@@ -74,7 +77,7 @@ export function MarqueeRow({
   }, [images, repeatCount, reverse, reduceMotion, x]);
 
   useAnimationFrame((_, delta) => {
-    if (reduceMotion || !unitWidth.current) return;
+    if (reduceMotion || paused || focused.current || !unitWidth.current) return;
     const currentSpeed = hovered.current ? speed / hoverSlowdown : speed;
     const dir = reverse ? 1 : -1;
     let next = x.get() + dir * currentSpeed * (delta / 1000);
@@ -91,6 +94,20 @@ export function MarqueeRow({
       transition={{ duration: 0.8, delay: fadeDelay, ease: EASE_OUT }}
       onMouseEnter={() => (hovered.current = true)}
       onMouseLeave={() => (hovered.current = false)}
+      // Hold still while a tile has keyboard focus, with that tile brought
+      // inside the faded edge. The browser may also scroll the row to reveal
+      // it, so undo that.
+      onFocus={(e) => {
+        focused.current = e.target.matches(":focus-visible");
+        if (!focused.current || reduceMotion) return;
+        e.currentTarget.scrollLeft = 0;
+        const row = e.currentTarget.getBoundingClientRect();
+        x.set(x.get() + row.left + row.width * 0.15 - e.target.getBoundingClientRect().left);
+      }}
+      onBlur={(e) => {
+        focused.current = false;
+        if (!reduceMotion) e.currentTarget.scrollLeft = 0;
+      }}
       className="relative w-full max-w-[100vw] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] motion-reduce:overflow-x-auto motion-reduce:[mask-image:none]"
     >
       <motion.div ref={trackRef} className={trackClassName} style={{ x }}>

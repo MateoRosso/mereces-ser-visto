@@ -1,6 +1,5 @@
 // One-command workflow for adding new thumbnails to the site:
-//   1. Drop the image files (png/jpg) into assets/thumbnails-src/thumbnails/
-//      (or assets/thumbnails-src/more-thumbnails/ — either works).
+//   1. Drop the image files (png/jpg) into assets/thumbnails-src/thumbnails/.
 //   2. Run `npm run add-thumbnails`.
 // This shrinks any large source files (compress-thumbnail-sources.mjs), then
 // regenerates public/work/*.webp + the manifest (optimize-images.mjs), and
@@ -28,6 +27,8 @@ execFileSync("node", ["scripts/compress-thumbnail-sources.mjs"], { cwd: ROOT, st
 
 console.log("\n2/2 — regenerating public/work/ and the manifest...\n");
 execFileSync("node", ["scripts/optimize-images.mjs"], { cwd: ROOT, stdio: "inherit" });
+// Adds an empty line per new thumbnail to lib/video-links.json, for its YouTube link.
+execFileSync("node", ["scripts/fetch-video-stats.mjs"], { cwd: ROOT, stdio: "inherit" });
 
 const after = await readManifest();
 const added = after.filter((slug) => !before.includes(slug));
@@ -43,7 +44,7 @@ if (removed.length > 0) {
   for (const slug of removed) console.log(`  - ${slug}`);
 }
 if (added.length === 0 && removed.length === 0) {
-  console.log("No new thumbnails found in assets/thumbnails-src/ — nothing changed.");
+  console.log("No new thumbnails found in assets/thumbnails-src/thumbnails/ — nothing changed.");
 }
 console.log(`Total thumbnails on the site: ${after.length}`);
 console.log("\nNext: commit the changes, then run `npm run deploy` to publish.");

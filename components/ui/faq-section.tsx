@@ -50,7 +50,7 @@ function FAQItem({
   const answerId = useId();
 
   return (
-    <div className="material overflow-hidden rounded-2xl">
+    <div data-open={isOpen} className="material overflow-hidden rounded-[var(--radius-card)]">
       <h3>
         {/* The focus ring is drawn inwards: the card's overflow-hidden would
             clip it outside. `!` because the global :focus-visible rule is
@@ -59,7 +59,7 @@ function FAQItem({
           onClick={onToggle}
           aria-expanded={isOpen}
           aria-controls={isOpen ? answerId : undefined}
-          className="btn flex w-full items-center justify-between gap-4 rounded-2xl px-6 py-5 text-left focus-visible:outline-offset-[-4px]!"
+          className="btn flex w-full items-center justify-between gap-4 rounded-[var(--radius-card)] px-6 py-5 text-left focus-visible:outline-offset-[-4px]!"
         >
           <span className="text-heading text-base md:text-lg">{question}</span>
           <Plus
@@ -92,16 +92,15 @@ export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="mx-auto max-w-3xl px-4 py-10 md:px-8 md:py-14">
+    <section id="faq" className="mx-auto max-w-3xl px-4 py-[var(--section-space)] md:px-8">
       <Reveal>
-       
-        <h2 className="text-heading mt-4 text-3xl md:text-5xl">
-          <span className="text-[var(--accent)] [font-family:var(--font-garamond)]">Preguntas</span>{" "}
-          <span className="text-[var(--accent)] [font-family:var(--font-garamond)]">frecuentes</span>
+        <h2 className="text-heading heading-section">
+          Preguntas{" "}
+          <span className="text-serif text-[1.2em] text-[var(--accent)]">frecuentes</span>
         </h2>
       </Reveal>
 
-      <div className="mt-12 flex flex-col gap-3">
+      <div className="mt-10 flex flex-col gap-3 md:mt-12">
         {FAQS.map((faq, i) => (
           <Reveal key={faq.question} delay={i * 0.06}>
             <FAQItem

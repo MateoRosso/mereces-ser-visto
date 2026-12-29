@@ -1,11 +1,11 @@
-// Shrinks the raw source images in assets/thumbnails-src/** before they get
+// Shrinks the raw source images in assets/thumbnails-src/thumbnails/ before they get
 // committed to git. Source screenshots often come in at 3000px+/10MB+ (way
 // past what any marquee tile needs — see optimize-images.mjs, which only
 // ever outputs a 640px-wide WebP from these), and since git keeps every
 // version of every blob forever, committing them at full size permanently
 // bloats the repo and makes every future push slower.
 //
-// Run this once after dropping new files into assets/thumbnails-src/ and
+// Run this once after dropping new files into assets/thumbnails-src/thumbnails/ and
 // before committing — not wired into predev/prebuild, since it mutates
 // source files (resizes + converts to .jpg) and shouldn't run on every dev
 // server boot.
@@ -14,7 +14,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const SRC_DIRS = ["assets/thumbnails-src/thumbnails", "assets/thumbnails-src/more-thumbnails"];
+const SRC_DIRS = ["assets/thumbnails-src/thumbnails"];
 
 const MAX_WIDTH = 1600;
 const JPEG_QUALITY = 88;

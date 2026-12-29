@@ -15,16 +15,13 @@ const LINKS = [
 
 export function SiteNav() {
   return (
-    <div className="absolute top-4 left-1/2 z-50 w-[92%] max-w-2xl -translate-x-1/2">
+    <div className="absolute top-4 left-1/2 z-50 w-max max-w-[92%] -translate-x-1/2">
       <motion.header
         initial={{ opacity: 0, transform: "translateY(-12px)" }}
         animate={{ opacity: 1, transform: "translateY(0px)" }}
         transition={{ duration: 0.4, delay: 0.1, ease: EASE_OUT }}
-        className="material-strong motion-reduce:transform-none! flex items-center justify-between gap-5 rounded-full py-2.5 pr-2.5 pl-6"
+        className="material-strong motion-reduce:transform-none! flex items-center justify-between gap-5 rounded-full p-2.5"
       >
-        <span className="hidden text-2xl tracking-tight text-[var(--accent)] [-webkit-text-stroke:0.7px_var(--accent)] sm:block">
-          MateoGraphics
-        </span>
         <nav className="flex items-center gap-1">
           {LINKS.map((link) => (
             <a

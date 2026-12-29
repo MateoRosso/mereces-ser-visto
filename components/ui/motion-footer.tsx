@@ -188,14 +188,14 @@ export function CinematicFooter() {
     <>
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
       <div ref={wrapperRef} className="relative w-full overflow-hidden">
-        <footer className="relative flex w-full flex-col text-[var(--fg)]">
-          <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 pt-6 pb-10 md:px-6 md:pt-10 md:pb-16">
+        <footer className="relative flex w-full flex-col border-t border-[var(--border)] text-[var(--fg)]">
+          <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 py-[var(--section-space)] md:px-6">
 
             <div className="relative flex w-full flex-col items-center">
               <div aria-hidden="true" className="footer-glow" />
               <h2
                 ref={headingRef}
-                className="text-display mb-10 w-full px-4 pb-2 text-center text-[11vw] sm:text-6xl md:mb-16 md:px-8 md:pb-4 md:text-5xl lg:text-8xl"
+                className="text-display mb-10 w-full px-4 pb-2 text-center text-[clamp(2.5rem,11vw,3.75rem)] md:mb-16 md:px-8 md:pb-4 md:text-[clamp(3.5rem,7.5vw,6rem)]"
               >
                 <span className="md:hidden">¡Contactame!</span>
                 <span className="hidden md:inline">¿Trabajamos juntos?</span>

@@ -4,15 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "predev": "node scripts/optimize-images.mjs",
-    "prebuild": "node scripts/optimize-images.mjs",
+    "predev": "node scripts/optimize-images.mjs && node scripts/fetch-video-stats.mjs",
+    "prebuild": "node scripts/optimize-images.mjs && node scripts/fetch-video-stats.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "optimize-images": "node scripts/optimize-images.mjs",
     "compress-thumbnails": "node scripts/compress-thumbnail-sources.mjs",
     "add-thumbnails": "node scripts/add-thumbnails.mjs",
-    "deploy": "next build && npx gh-pages -d out --dotfiles"
+    "video-stats": "node scripts/fetch-video-stats.mjs",
+    "links": "node scripts/optimize-images.mjs && node scripts/link-editor.mjs",
+    "deploy": "npm run build && npx gh-pages -d out --dotfiles"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.4",
