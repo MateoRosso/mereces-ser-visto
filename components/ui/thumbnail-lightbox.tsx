@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { LayoutGrid, Play, ThumbsUp, X } from "lucide-react";
 import { ChannelAvatar } from "@/components/ui/channel-avatar";
+import { OutlierBadge } from "@/components/ui/outlier-badge";
 import { collectionOf } from "@/lib/collections";
+import { outlierOf } from "@/lib/outliers";
 import {
   compact,
   formatSubscribers,
@@ -17,6 +19,7 @@ import { cn } from "@/lib/utils";
 
 /** Laid out like a YouTube watch page: title, channel row, description box. */
 function VideoInfo({ video }: { video: VideoStats }) {
+  const outlier = outlierOf(video.url);
   return (
     <div data-video-info className="flex flex-col gap-3 text-left">
       {video.title && (
@@ -55,8 +58,11 @@ function VideoInfo({ video }: { video: VideoStats }) {
         )}
       </div>
 
-      {video.views !== undefined && (
-        <p className="rounded-xl bg-[var(--surface-hover)] p-3 text-base font-semibold">{formatViews(video.views)}</p>
+      {(video.views !== undefined || outlier) && (
+        <div className="flex flex-wrap items-center gap-2.5 rounded-xl bg-[var(--surface-hover)] p-3 text-base font-semibold">
+          {video.views !== undefined && <p>{formatViews(video.views)}</p>}
+          {outlier && <OutlierBadge score={outlier} />}
+        </div>
       )}
     </div>
   );
