@@ -91,7 +91,7 @@ function Hero({ images = [] }: { images?: string[] }) {
       >
         {/* Placeholder subhead — swap for the real pitch */}
         <p className="text-body text-sm sm:text-xl">
-          Diseño miniaturas para creadores de todo el mundo
+          
           
         </p>
       </motion.div>
